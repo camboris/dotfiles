@@ -7,19 +7,25 @@
 -- The configuration is found in the lsp folder inside the nvim config folder,
 -- so in ~.config/lsp/lua_ls.lua for lua_ls, for example.
 vim.lsp.enable('lua_ls')
-vim.lsp.enable('ts_ls')
-vim.lsp.enable('pylsp')
+-- vim.lsp.enable('ts_ls')
+-- vim.lsp.enable('pylsp')
+
 
 vim.api.nvim_create_autocmd('LspAttach', {
   callback = function(ev)
     local client = vim.lsp.get_client_by_id(ev.data.client_id)
     if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_completion) then
       -- vim.opt.completeopt = { 'menu', 'menuone', 'noinsert', 'fuzzy', 'popup' }
-      vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
+      vim.lsp.completion.enable(true, client.id, ev.buf, {
+        autotrigger = true,
+        convert = function(item)
+          return { abbr = item.label:gsub("%b()", "") }
+        end,
+      })
       vim.keymap.set('n', 'grf', vim.lsp.buf.format, { desc = "LSP format" })
       vim.keymap.set('i', '<C-Space>', function()
         vim.lsp.completion.get()
-      end)
+      end, { desc = "LSP Completion" })
     end
   end,
 })

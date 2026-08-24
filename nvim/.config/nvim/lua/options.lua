@@ -1,6 +1,10 @@
 local o = vim.opt
 
-o.clipboard = "unnamedplus" -- allows neovim to access the system clipboard
+vim.g.mapleader = " "
+vim.g.maplocalleader = "/"
+
+-- allows neovim to access the system clipboard
+o.clipboard = "unnamedplus"
 o.conceallevel=0
 o.cursorline = true -- Highlight cursor line
 o.fileencoding = 'utf-8' -- The encoding written to file
@@ -43,5 +47,9 @@ o.wildmode = {'longest:full', 'full'}  -- Command-line completion mode
 o.wrap = true
 o.cmdheight = 0
 o.spelllang = "es"
-o.completeopt = "menu,menuone,noselect"
--- o.guicursor = "n-v-c:block,i-ci-ve:ver25,r-cr:hor20,o:hor50,a:blinkwait700-blinkoff400-blinkon250-Cursor/lCursor,sm:block-blinkwait175-blinkoff150-blinkon175"
+-- completion
+-- o.completeopt = "fuzzy,menu,menuone,noselect"
+o.complete = '.,w,b,o'
+o.completeopt = { "menuone", "noselect", "popup" }
+o.autocomplete = true
+o.autocompletedelay = 250
