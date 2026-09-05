@@ -100,3 +100,64 @@ vim.keymap.set("i", "<CR>", function()
   end
   return "<CR>"
 end, { expr = true, desc = "Confirm completion / Newline" })
+
+-- this is to export the recipes on the recetario project
+vim.keymap.set('n', '<leader>re', function()
+  local current_file = vim.fn.expand('%:p')
+  local file_name = vim.fn.expand('%:t:r') 
+  local ft = vim.bo.filetype
+
+  if ft ~= 'markdown' and ft ~= 'org' then
+    vim.notify('Not a Markdown or Org file!', vim.log.levels.WARN)
+    return
+  end
+
+  -- FIX: Force search upward explicitly from the current file's absolute path
+  -- If current_file is empty (new buffer), it falls back to the Editor CWD
+  local search_start = (current_file ~= "") and current_file or vim.fn.getcwd()
+  
+  local project_root = vim.fs.root(search_start, { '.git', 'pyproject.toml', 'requirements.txt' })
+  
+  -- Fallback 1: Try the directory of the current file if no project root marker matches
+  if not project_root and current_file ~= "" then
+    project_root = vim.fn.expand('%:p:h')
+  end
+  
+  -- Fallback 2: Ultimate fallback to Neovim's working directory
+  if not project_root then
+    project_root = vim.fn.getcwd()
+  end
+
+  local output_dir = project_root .. '/recetas/PDFs/'
+
+  -- CRITICAL SAFETY CHECK: Bail out if directory doesn't exist
+  if vim.fn.isdirectory(output_dir) == 0 then
+    vim.notify('Aborted: "PDFs/" directory not found in project root!', vim.log.levels.ERROR)
+    return
+  end
+
+  -- Double Check: Bail out if styles.typ is missing from root
+  local styles_path = project_root .. '/styles.typ'
+  if vim.fn.filereadable(styles_path) == 0 then
+    vim.notify('Aborted: "styles.typ" not found at root: ' .. project_root, vim.log.levels.ERROR)
+    return
+  end
+
+  local output_file = output_dir .. file_name .. '.pdf'
+
+  -- Build and execute the command safely with the modern citations filter
+  local cmd = string.format('pandoc "%s" --from markdown-yaml_metadata_block-citations -o "%s" --pdf-engine=typst -H "%s"', current_file, output_file, styles_path)
+  
+  vim.notify('Compiling to Project PDFs Folder...')
+  
+  vim.fn.jobstart(cmd, {
+    on_exit = function(_, exit_code)
+      if exit_code == 0 then
+        local relative_path = vim.fn.fnamemodify(output_file, ':.')
+        vim.notify('PDF saved to: ' .. relative_path, vim.log.levels.INFO)
+      else
+        vim.notify('PDF generation failed.', vim.log.levels.ERROR)
+      end
+    end
+  })
+end, { desc = 'Compile Markdown/Org to Project PDFs folder safely' })
