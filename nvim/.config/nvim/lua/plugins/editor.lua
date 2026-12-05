@@ -163,22 +163,41 @@ local which_key = {
 
 local live_server = {
   -- dependencia de markdown_preview
-  src = "gh:selimacerbas/live-server.nvim"
+  src = "gh:selimacerbas/kitehost.nvim",
+  setup = function()
+    -- which-key group label only (best practice)
+    local ok, wk = pcall(require, "which-key")
+    if ok then wk.add({ { "<leader>l", group = "KiteHost" } }) end
+    require("kitehost").setup({
+      default_port = 8000,
+      live_reload = { enabled = true, inject_script = true, debounce = 120, css_inject = true },
+      directory_listing = { enabled = true, show_hidden = false },
+    })
+  end,
+  keys = {
+    { "<leader>ls", "<cmd>KiteHost start<cr>",       desc = "Start (pick path & port)" },
+    { "<leader>lo", "<cmd>KiteHost open<cr>",        desc = "Open existing port in browser" },
+    { "<leader>lr", "<cmd>KiteHost reload<cr>",      desc = "Force reload (pick port)" },
+    { "<leader>lt", "<cmd>KiteHost toggle-live<cr>", desc = "Toggle live-reload (pick port)" },
+    { "<leader>li", "<cmd>KiteHost status<cr>",      desc = "Show server status" },
+    { "<leader>lS", "<cmd>KiteHost stop<cr>",        desc = "Stop one (pick port)" },
+    { "<leader>lA", "<cmd>KiteHost stop-all<cr>",    desc = "Stop all" },
+  },
 }
 
 local markdown_preview = {
-  src = "gh:selimacerbas/markdown-preview.nvim",
+  src = "gh:selimacerbas/mdkite.nvim",
   setup = function()
-    require("markdown_preview").setup({
+    require("mdkite").setup({
       -- all optional; sane defaults shown
       instance_mode = "takeover", -- "takeover" (one tab) or "multi" (tab per instance)
       port = 0,                   -- 0 = auto (8421 for takeover, OS-assigned for multi)
       open_browser = true,
       debounce_ms = 300,
     })
-    vim.keymap.set("n", "<leader>mps", "<cmd>MarkdownPreview<cr>", { desc = "Markdown: Start preview" })
-    vim.keymap.set("n", "<leader>mpS", "<cmd>MarkdownPreviewStop<cr>", { desc = "Markdown: Stop preview" })
-    vim.keymap.set("n", "<leader>mpr", "<cmd>MarkdownPreviewRefresh<cr>", { desc = "Markdown: Refresh preview" })
+    vim.keymap.set("n", "<leader>mps", "<cmd>MdKite<cr>", { desc = "Markdown: Start preview" })
+    vim.keymap.set("n", "<leader>mpS", "<cmd>MdKite stop<cr>", { desc = "Markdown: Stop preview" })
+    vim.keymap.set("n", "<leader>mpr", "<cmd>MdKite refresh<cr>", { desc = "Markdown: Refresh preview" })
   end
 }
 
