@@ -1,6 +1,7 @@
 local ui = require('plugins.ui')
 local editor = require('plugins.editor')
 local code = require('plugins.code')
+local agentic = require('plugins.agentic')
 
 local function map_keys(keymaps)
   for _, map in ipairs(keymaps) do
@@ -33,7 +34,7 @@ end
 
 local plugins = {}
 
-plugins = concat(editor, ui, code)
+plugins = concat(editor, ui, code, agentic)
 
 -- cycles the plugins table, install and setup the plugins
 vim.pack.add(vim.tbl_map(function(p)
