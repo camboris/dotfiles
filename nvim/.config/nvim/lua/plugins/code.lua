@@ -2,7 +2,7 @@ local treesitter = {
   src = "gh:nvim-treesitter/nvim-treesitter",
   setup = function()
     require 'nvim-treesitter'.install { "lua", "vim", "markdown", "html", "javascript", "json", "python", "regex", "tsx",
-      "typescript", "css", "diff", "dockerfile", "dot", "go", "http", "bash", "markdown_inline" }
+      "typescript", "css", "diff", "dockerfile", "dot", "go", "http", "bash", "markdown_inline", "cooklang" }
   end
 }
 --     Old text                    Command         New text
